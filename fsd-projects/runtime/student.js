@@ -71,15 +71,6 @@ for (var i = 0; i < objectList.length; i++) {
 
 function handleProjectileCollisions() {
   // TODO 8: Handle collisions between projectiles and enemies
-for (var i = 0; i < gameObjects.length; i++) {
-  var currentObject = gameObjects[i];
-
-  for (var j = 0; j < handleProjectileCollisions.length; j++) {
-    var currentProjectile = projectiles[j];
-
-    if (isCollidingWithProjectile(cur))
-  }
-}
 
 function handleHallebotGenericCollisions() {
   // TODO 9: Handle collisions between Hallebot and game objects
