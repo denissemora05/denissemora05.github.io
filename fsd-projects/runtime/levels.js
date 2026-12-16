@@ -1,45 +1,32 @@
 // === LEVELS DEFINITIONS ===
 // TODOs 7, 11, and 12 will require changes to this section
 const LEVELS = [
-  {
-    name: "Level 1",
+ {
+   name: "Level 1",
+   speed: 2,
+   gameObjects: [
+  { type: "platform", kind: "basicPlatform", x: 800,  y: groundY - 80 },
+  { type: "obstacle", kind: "spikes",        x: 1100, y: groundY - 1 },
+  { type: "enemy",    kind: "bug",           x: 1400, y: groundY },
+  { type: "platform", kind: "basicPlatform", x: 1700, y: groundY - 100, contactHealthChange: -5 },
+  { type: "obstacle", kind: "spikes",        x: 1850, y: groundY - 1 },
+  { type: "platform", kind: "basicPlatform", x: 2000, y: groundY - 40,  contactHealthChange: -10 },
+  { type: "enemy",    kind: "bug",           x: 2150, y: groundY },
+  { type: "platform", kind: "basicPlatform", x: 2300, y: groundY - 80 },
+  { type: "powerup",  kind: "healthUp",      x: 2450, y: groundY - 50 },
+  { type: "obstacle", kind: "spikes",        x: 2600, y: groundY - 1 },
+  { type: "enemy",    kind: "bug",           x: 2750, y: groundY },
+  { type: "powerup",  kind: "healthUp",      x: 2900, y: groundY - 50 },
+  { type: "goal",     kind: "flag",          x: 3300, y: groundY }
+    ],
+   },
+ {
+
+    name: "Level 2",
     speed: 2,
     gameObjects: [
-      { type: "obstacle", kind: "spikes", x: 1600, y: groundY - 30 },
-      { type: "enemy", kind: "bug", x: 1600, y: groundY },
-      { type: "powerup", kind: "healthUp", x: 1600, y: groundY - 50 },
-      {
-        type: "platform",
-        kind: "basicPlatform",
-        x: 800,
-        y: groundY - 100,
-        contactHealthChange: -5,
-      },
-      { type: "platform", kind: "basicPlatform", x: 600, y: groundY - 60 },
-      {
-        type: "platform",
-        kind: "basicPlatform",
-        x: 1000,
-        y: groundY - 40,
-        contactHealthChange: -10,
-      },
-      {
-        type: "platform",
-        kind: "basicPlatform",
-        x: 1200,
-        y: groundY - 80,
-        hp: 0,
-      },
-
-      { type: "goal", kind: "flag", x: 2000, y: groundY },
-    ],
-  },
-  {
-    name: "Level 2",
-    speed: 3,
-    gameObjects: [
-      { type: "obstacle", kind: "spikes", x: 1600, y: groundY },
-      { type: "enemy", kind: "bug", x: 1600, y: groundY },
+      { type: "obstacle", kind: "spikes", x: 700, y: groundY, },
+      { type: "enemy", kind: "bug", x: 3000, y: groundY },
       { type: "powerup", kind: "healthUp", x: 1600, y: groundY - 50 },
       {
         type: "platform",
@@ -69,8 +56,8 @@ const LEVELS = [
   },
 ];
 
-let currentLevel = LEVELS[0];
-let currentLevelIndex = 0;
+var currentLevel = LEVELS[0];
+var currentLevelIndex = 0;
 // === END LEVELS DEFINITIONS ===
 
 // === DEFAULT VALUES FOR EACH "type" AND "kind" OF OBJECT (STUDENT-EDITABLE) ===
@@ -91,7 +78,7 @@ const DEFAULT_VALUES = {
       projectileHealthChange: 0,
       projectileScoreChange: 0,
       hp: 0,
-      collect: false,
+      collect: true,
     },
   },
   enemy: {
@@ -110,7 +97,7 @@ const DEFAULT_VALUES = {
       projectileHealthChange: 0,
       projectileScoreChange: 50,
       hp: 3,
-      collect: false,
+      collect: true,
     },
   },
   powerup: {

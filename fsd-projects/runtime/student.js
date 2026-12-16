@@ -71,10 +71,39 @@ function moveGameObjects(objectList) {
 function handleProjectileCollisions() {
   // TODO 8: Handle collisions between projectiles and enemies
 }
+  for (var i = 0; i < gameObjects.length; i++) {
+    var currentObject = gameObjects[i];
+
+    for (var j = 0; j < projectiles.length; j++) {
+      var currentProjectile = projectiles[j];
+      console.log("obj:", currentObject.kind, currentObject.x, currentObject.y, "proj:", currentProjectile.x, currentProjectile.y);
+
+      if (isCollidingWithProjectile(currentProjectile, currentObject) === true) {
+        handleProjectileObjectCollision(i, j);
+      }
+    }
+  }
+
 function handleHallebotGenericCollisions() {
   // TODO 9: Handle collisions between Hallebot and game objects
+  for (var i = 0; i < gameObjects.length; i++) {
+    var currentObject = gameObjects[i];
+
+    if (currentObject.type !== "platform") {
+      if (isGenericCollision(currentObject)) {
+        handleHallebotGenericCollision(i);
+      }
+    }
+  }
 }
 
 function triggerLevelTransition() {
   // TODO 10: Transition to the next level or show win screen
-}
+currentLevelIndex++;
+  currentLevel = levels[currentLevelIndex];
+  gameObjects = [];
+
+  if (currentLevelIndex >= levels.length) {
+    player.winConditionMet = true;
+  }
+ }
