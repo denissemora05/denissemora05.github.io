@@ -1,22 +1,20 @@
 function moveScenery() {
   // TODO 2: Move background scenery based on current level speed
-
-  for (var i = 0; i < scenery.building.instances.length; i++) {
-    var buildingInstance = scenery.building.instances[i];
-
-    buildingInstance.x += buildingInstance.speedX - currentLevel.speed;
-
-    if (buildingInstance.x + buildingInstance.width < 0) {
-      buildingInstance.x = scenery.building.loopWidth;
+  for (var sceneryTypeKey in scenery) {
+    var sceneryType = scenery[sceneryTypeKey];
+    if (!sceneryType.scrollFactor || !sceneryType.loopWidth) {
+      continue;
     }
-  }
-  for (var i = 0; i < scenery.lamp.instances.length; i++) {
-    var lampInstance = scenery.lamp.instances[i];
 
-    lampInstance.x += lampInstance.speedX - currentLevel.speed;
+    for (var i = 0; i < sceneryType.instances.length; i++) {
+      var instance = sceneryType.instances[i];
+      instance.x +=
+        (instance.speedX || 0) - currentLevel.speed * sceneryType.scrollFactor;
+      instance.y += instance.speedY || 0;
 
-    if (lampInstance.x + lampInstance.width < 0) {
-      lampInstance.x = scenery.lamp.loopWidth;
+      while (instance.x + instance.width < 0) {
+        instance.x += sceneryType.loopWidth;
+      }
     }
   }
 }
@@ -65,24 +63,50 @@ function moveGameObjects(objectList) {
     var obj = objectList[i];
 
     obj.x += obj.speedX - currentLevel.speed;
+
+    var verticalVelocity =
+      obj.velocityY === undefined ? obj.speedY : obj.velocityY;
+
+    if (verticalVelocity) {
+      obj.y += verticalVelocity;
+
+      if (obj.maxY && obj.y >= obj.maxY) {
+        obj.y = obj.maxY;
+        if (obj.velocityY !== undefined) {
+          obj.velocityY *= -1;
+        } else {
+          obj.speedY *= -1;
+        }
+      } else if (obj.minY && obj.y <= obj.minY) {
+        obj.y = obj.minY;
+        if (obj.velocityY !== undefined) {
+          obj.velocityY *= -1;
+        } else {
+          obj.speedY *= -1;
+        }
+      }
+    }
   }
 }
 
 function handleProjectileCollisions() {
   // TODO 8: Handle collisions between projectiles and enemies
-}
-  for (var i = 0; i < gameObjects.length; i++) {
-    var currentObject = gameObjects[i];
+  for (let i = 0; i < gameObjects.length; i++) {
+    const currentObject = gameObjects[i];
 
-    for (var j = 0; j < projectiles.length; j++) {
-      var currentProjectile = projectiles[j];
-      console.log("obj:", currentObject.kind, currentObject.x, currentObject.y, "proj:", currentProjectile.x, currentProjectile.y);
+    for (let j = 0; j < projectiles.length; j++) {
+      const currentProjectile = projectiles[j];
 
-      if (isCollidingWithProjectile(currentProjectile, currentObject) === true) {
-        handleProjectileObjectCollision(i, j);
+      if (
+        !currentProjectile.toRemove &&
+        isCollidingWithProjectile(currentObject, currentProjectile)
+      ) {
+        handleProjectileObjectCollision(j, i);
+        break;
       }
     }
   }
+}
 
 function handleHallebotGenericCollisions() {
   // TODO 9: Handle collisions between Hallebot and game objects
@@ -98,12 +122,18 @@ function handleHallebotGenericCollisions() {
 }
 
 function triggerLevelTransition() {
-  // TODO 10: Transition to the next level or show win screen
-currentLevelIndex++;
-  currentLevel = levels[currentLevelIndex];
-  gameObjects = [];
-
-  if (currentLevelIndex >= levels.length) {
-    player.winConditionMet = true;
+  // TODO 10: Transition to the next level or loop back to Level 1
+  if (currentLevelIndex + 1 < LEVELS.length) {
+    currentLevelIndex++;
+  } else {
+    currentLevelIndex = 0;
+    endlessLoopCount++;
   }
- }
+
+  currentLevel = {
+    ...LEVELS[currentLevelIndex],
+    speed: LEVELS[currentLevelIndex].speed + endlessLoopCount,
+  };
+  gameObjects = [];
+  generateLevel();
+}

@@ -61,6 +61,16 @@ $(function () {
   }
 
   function update() {
+    if (health <= 0) {
+      health = 0;
+
+      if (currentAnimationType !== animationTypes.frontDeath) {
+        currentAnimationType = animationTypes.frontDeath;
+        frameIndex = 0;
+        player.speedY = 0;
+      }
+    }
+
     // Update player position and physics
     moveScenery(); // Move background scenery
     updateAllObjects(); // Update all game objects (enemies, obstacles, powerups, etc.)
@@ -168,14 +178,27 @@ function handleProjectileObjectCollision(projectileIndex, gameObjectIndex) {
 }
 
 function isCollidingWithProjectile(gameObject, projectile) {
-  // collisions are complicated because we draw game objects from the bottom up and the projectiles from the center
+  if (
+    gameObject.type !== "enemy" ||
+    gameObject.toRemove ||
+    gameObject.hp <= 0
+  ) {
+    return false;
+  }
+
+  const hitWidth = gameObject.hitWidth || gameObject.width;
+  const hitHeight = gameObject.hitHeight || gameObject.height;
+
+  const objectLeft = gameObject.x;
+  const objectRight = gameObject.x + hitWidth;
+  const objectBottom = gameObject.y;
+  const objectTop = objectBottom - hitHeight;
+
   return (
-    projectile.x - projectile.width / 2 < gameObject.x + gameObject.hitWidth &&
-    projectile.x + projectile.width / 2 > gameObject.x &&
-    projectile.y - projectile.height / 2 < gameObject.y &&
-    projectile.y + projectile.height / 2 >
-      gameObject.y - gameObject.hitHeight &&
-    gameObject.hp > 0
+    projectile.x < objectRight &&
+    projectile.x + projectile.width > objectLeft &&
+    projectile.y < objectBottom &&
+    projectile.y + projectile.height > objectTop
   );
 }
 
@@ -260,6 +283,10 @@ function handleHallebotGoalCollision() {
 
 function updateAllObjects() {
   // while not efficient, we want students to need to use their filterObjects and moveGameObjects functions, so we call them here for each type
+  const difficultyMultiplier =
+    (currentLevelIndex + 1) * (endlessLoopCount + 1);
+  health = Math.max(0, health - fuelDepletionRate * difficultyMultiplier);
+
   for (let i = 0; i < objectTypes.length; i++) {
     const type = objectTypes[i];
     const objectsOfType = filterObjects(type);
@@ -298,7 +325,7 @@ function drawScenery() {
     const sceneryType = scenery[sceneryTypeKey];
     const image =
       document.getElementById(
-        sceneryTypeKey
+        sceneryTypeKey,
       ); /* get the image for this scenery type */
     // iterate through each instance of this scenery type
     for (let i = 0; i < sceneryType.instances.length; i++) {
@@ -310,7 +337,7 @@ function drawScenery() {
         instance.x,
         instance.y ? instance.y - instance.height : groundY - instance.height,
         instance.width,
-        instance.height
+        instance.height,
       );
     }
   }
@@ -321,14 +348,29 @@ function drawInteractables() {
 
   for (let i = 0; i < gameObjects.length; i++) {
     const entity = gameObjects[i];
-    const image = document.getElementById(entity.kind);
+    let image = document.getElementById(entity.kind);
 
+    if (!image) {
+      if (!interactableImages[entity.kind]) {
+        const loadedImage = new Image();
+        loadedImage.src = entity.imageUrl;
+        interactableImages[entity.kind] = loadedImage;
+      }
+      image = interactableImages[entity.kind];
+    }
+
+    if (!image.complete || image.naturalWidth === 0) {
+      continue;
+    }
+
+    // The flag image has transparent padding below its visible artwork.
+    const flagImageOffset = entity.kind === "flag" ? entity.height / 3 : 0;
     ctx.drawImage(
       image,
       entity.x,
-      entity.y - entity.height,
+      entity.y - entity.height + flagImageOffset,
       entity.width,
-      entity.height
+      entity.height,
     );
   }
 }
@@ -361,7 +403,7 @@ function drawProjectiles() {
       projectile.x,
       projectile.y,
       projectile.width,
-      projectile.height
+      projectile.height,
     );
   }
 }
@@ -560,7 +602,7 @@ function drawRobot() {
     player.x - player.hitDx,
     player.y - player.hitDy,
     player.width,
-    player.height
+    player.height,
   );
 }
 
@@ -637,6 +679,10 @@ function applyDefaultInteractableUpdateValues(entity) {
         hitHeight: entity.hitHeight || defaults.hitHeight,
         speedX: entity.speedX || defaults.speedX,
         speedY: entity.speedY || defaults.speedY,
+        velocityY:
+          entity.velocityY === undefined
+            ? defaults.velocityY
+            : entity.velocityY,
         minY: entity.minY || defaults.minY,
         maxY: entity.maxY || defaults.maxY,
         contactHealthChange:
@@ -667,14 +713,14 @@ function drawHUD() {
   ctx.fillText(
     `${currentLevel.name}`,
     HUD_SETTINGS.levelPosition.x,
-    HUD_SETTINGS.levelPosition.y
+    HUD_SETTINGS.levelPosition.y,
   );
 
   // Draw score
   ctx.fillText(
     `Score: ${score}`,
     HUD_SETTINGS.scorePosition.x,
-    HUD_SETTINGS.scorePosition.y
+    HUD_SETTINGS.scorePosition.y,
   );
 
   // Draw health bar
@@ -698,7 +744,7 @@ function drawHUD() {
   ctx.fillText(
     `${health.toFixed(2)}`,
     healthBarX + 5,
-    healthBarY + healthBarHeight - 5
+    healthBarY + healthBarHeight - 5,
   );
 }
 
@@ -711,7 +757,7 @@ function showGameOver() {
     canvas.width / 4,
     canvas.height / 6,
     canvas.width / 2,
-    canvas.height / 2
+    canvas.height / 2,
   );
   ctx.fillStyle = "black";
   ctx.font = "800% serif";
@@ -719,14 +765,14 @@ function showGameOver() {
     "You are dead",
     canvas.width / 4,
     canvas.height / 6 + canvas.height / 5,
-    (canvas.width / 16) * 14
+    (canvas.width / 16) * 14,
   );
   ctx.font = "500% serif";
   ctx.fillText(
     "Hit any key to restart",
     canvas.width / 4,
     canvas.height / 6 + canvas.height / 3,
-    (canvas.width / 16) * 14
+    (canvas.width / 16) * 14,
   );
   if (keyPress.any) {
     keyPress.any = false;
@@ -740,7 +786,7 @@ function showWinScreen() {
     canvas.width / 4,
     canvas.height / 6,
     canvas.width / 2,
-    canvas.height / 2
+    canvas.height / 2,
   );
   ctx.fillStyle = "white";
   ctx.font = "800% serif";
@@ -748,14 +794,14 @@ function showWinScreen() {
     "You Win!",
     canvas.width / 4,
     canvas.height / 6 + canvas.height / 5,
-    (canvas.width / 16) * 14
+    (canvas.width / 16) * 14,
   );
   ctx.font = "500% serif";
   ctx.fillText(
     "Hit any key to restart",
     canvas.width / 4,
     canvas.height / 6 + canvas.height / 3,
-    (canvas.width / 16) * 14
+    (canvas.width / 16) * 14,
   );
   if (keyPress.any) {
     keyPress.any = false;

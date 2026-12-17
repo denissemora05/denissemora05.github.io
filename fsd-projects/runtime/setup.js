@@ -1,9 +1,9 @@
 // === STUDENT SETTINGS ===
 // You can change these colors:
 const THEME = {
-  upperBackground: "midnightblue",
-  ground: "slategrey",
-  lowerBackground: "darkgreen",
+  upperBackground: "darkblue",
+  ground: "white",
+  lowerBackground: "white",
 };
 
 // These control the ground position and height:
@@ -30,7 +30,8 @@ const HUD_SETTINGS = {
 
 // setup variables
 const gravity = 0.5; // how much is subtracted from speedY each frame
-const playerJumpStrength = 12; // this is subtracted from the speedY each jump
+const playerJumpStrength = 13.5; // this is subtracted from the speedY each jump
+const fuelDepletionRate = 0.04;
 
 const projectileSpeed = 8; // the speed of projectiles
 const projectileDamage = 1; // how much damage a projectile does to an enemy
@@ -48,7 +49,7 @@ let health = 100;
 
 // Base game variables
 const frameRate = 60;
-const playerScale = 0.8; //makes the player just a bit smaller. Doesn't affect the hitbox, just the image
+const playerScale = 0.7; //makes the player just a bit smaller. Doesn't affect the hitbox, just the image
 
 // Player variables
 let firstTimeSetup = true;
@@ -101,6 +102,8 @@ let offsetY = 0;
 let projectiles = [];
 let gameObjects = [];
 const objectTypes = ["obstacle", "enemy", "powerup", "platform", "goal"];
+const interactableImages = {};
+let endlessLoopCount = 0;
 
 // canvas and context variables; must be initialized later
 let canvas;

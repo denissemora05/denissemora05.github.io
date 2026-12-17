@@ -13,11 +13,10 @@ nav {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 48px;
-  padding: 16px 24px;
+  padding: 18px 24px;
   border: 1px solid lightpink;
   border-radius: 12px;
   background-color: rgb(245, 134, 156);
-  padding: 18px;
   text-align: center;
 }
 nav h1 {
@@ -64,7 +63,7 @@ main {
   display: flex;
   margin: 35px;
   padding: 25px;
-  background-color:beige
+  background-color: beige;
   border-radius: 20px;
 }
 
@@ -78,7 +77,8 @@ main {
   border-radius: 20px;
 }
 
-.content {
+.content,
+.contents {
   width: 65%;
   padding: 25px;
   color: peachpuff;
@@ -165,4 +165,33 @@ li {
 
 #portfolio a:hover::after {
   opacity: 1;
+}
+
+@media (max-width: 700px) {
+  nav {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  main {
+    flex-direction: column;
+    margin: 20px;
+    padding: 16px;
+  }
+
+  .sidebar,
+  .content,
+  .contents {
+    width: 100%;
+  }
+
+  .sidebar img {
+    display: block;
+    width: 60%;
+    max-width: 220px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
 }
