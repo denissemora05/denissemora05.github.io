@@ -48,7 +48,7 @@ const LEVELS = [
      {type: "platform", kind: "basicPlatform", x: 3500, y: groundY - 100 },
      { type: "platform", kind: "basicPlatform", x: 3840, y: groundY - 150 },
      { type: "powerup", kind: "healthUp", x: 3930, y: groundY - 170 },
-     { type: "goal", kind: "flag", x: 1, y: groundY }
+     { type: "goal", kind: "flag", x: 4000, y: groundY }
     ],
   },
   {
